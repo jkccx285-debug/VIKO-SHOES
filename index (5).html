@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VIKO SHOES | فروشگاه کفش</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;800&family=Cormorant+Garamond:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{--k:#111;--i:#F7F5F0;--b:#E9E3D8;--g:#A68A64;--w:#fff}
+*{box-sizing:border-box;margin:0}body{font-family:Vazirmatn,Tahoma,sans-serif;background:var(--i);color:var(--k);line-height:1.8}
+a{color:inherit;text-decoration:none}h1,h2,h3{line-height:1.4}h2{font-weight:300;font-size:1.8rem;margin:40px 0 16px}
+header{position:sticky;top:0;z-index:5;background:var(--i);border-bottom:1px solid var(--b);padding:10px 5%}
+.logo{font:600 1.5rem 'Cormorant Garamond',serif;letter-spacing:3px;direction:ltr}
+nav{display:flex;gap:18px;overflow-x:auto;white-space:nowrap;font-size:.9rem}
+main{padding:0 5% 60px;min-height:70vh}
+.hero{background:var(--k);color:var(--i);margin:0 -5.6%;padding:60px 10%;min-height:75vh;display:flex;flex-wrap:wrap;align-items:center;gap:20px}
+.hero>*{flex:1 1 300px}.hero h1{font-size:clamp(2.6rem,8vw,5.5rem);font-weight:800}.hero svg{transform:rotate(-12deg);max-width:600px;width:100%}
+button,.btn{font:inherit;background:var(--k);color:var(--w);border:1px solid var(--k);padding:8px 20px;cursor:pointer;display:inline-block}
+.hero .btn{background:var(--g);border-color:var(--g)}.alt{background:none;color:var(--k)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:24px 14px}
+.pic{background:var(--b);display:block}.pic svg,.pic img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+input,select,textarea{font:inherit;padding:8px;border:1px solid var(--b);background:var(--w);max-width:100%}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}.on{background:var(--g);border-color:var(--g);color:#fff}
+.box{background:var(--w);border:1px solid var(--b);padding:16px;margin:10px 0}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:28px;margin-top:20px}
+del{color:#888;font-size:.85em}table{width:100%;border-collapse:collapse;font-size:.85rem}td,th{border-bottom:1px solid var(--b);padding:6px;text-align:right}.scroll{overflow-x:auto}
+footer{background:var(--k);color:var(--b);padding:30px 5% 90px}
+#aiBtn{position:fixed;left:16px;bottom:16px;z-index:9;background:var(--g);border:0;border-radius:30px}
+#ai{position:fixed;left:16px;bottom:72px;z-index:9;width:min(340px,92vw);background:var(--w);border:1px solid var(--g);padding:12px;display:none}
+#log{height:300px;overflow:auto;font-size:.9rem}#log p{background:var(--i);padding:6px 10px;margin:6px 0}#log p.me{background:var(--b)}
+#toast{position:fixed;top:70px;right:16px;background:var(--k);color:#fff;padding:8px 16px;display:none;z-index:10}
+:focus-visible{outline:2px solid var(--g)}
+</style>
+</head>
+<body>
+<header><div class="row" style="justify-content:space-between"><a class="logo" href="#/">VIKO SHOES</a><span><a href="#/wish">♡ <b id="wc"></b></a>　<a href="#/cart">سبد <b id="cc"></b></a></span></div>
+<nav><a href="#/">خانه</a><a href="#/shop">همه محصولات</a><a href="#/shop/men">مردانه</a><a href="#/shop/women">زنانه</a><a href="#/shop/sport">ورزشی</a><a href="#/shop/casual">روزمره</a><a href="#/track">پیگیری سفارش</a><a href="#/account">حساب من</a><a href="#/about">درباره</a><a href="#/contact">تماس</a><a href="#/faq">سؤالات</a><a href="#/admin">مدیریت</a></nav></header>
+<main id="app"></main>
+<footer><div class="logo">VIKO SHOES</div><p>STEP INTO YOUR STYLE.<br>نسخهٔ نمایشی: پرداخت، ایمیل و هوش مصنوعی شبیه‌سازی شده‌اند.</p></footer>
+<button id="aiBtn">VIKO AI</button>
+<div id="ai"><b>VIKO AI</b> <small>دستیار شبیه‌سازی‌شده (قانون‌محور)</small><div id="log"><p>سلام! مثلاً بنویسید: «کفش دویدن زیر ۴ میلیون»، «مقایسه» یا «سایز».</p></div><form id="chat" class="row"><input id="msg" placeholder="پیام شما" style="flex:1"><button>ارسال</button></form></div>
+<div id="toast" role="status"></div>
+<script>
+const $=s=>document.querySelector(s),fa=n=>Number(n).toLocaleString('fa-IR'),tm=n=>fa(n)+' تومان';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const en=s=>String(s).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+const CATS={men:'مردانه',women:'زنانه',sneaker:'اسنیکر',run:'دویدن',casual:'روزمره',formal:'رسمی',sport:'ورزشی'};
+const COL={'مشکی':'#222','سفید':'#fafafa','کرم':'#cbb994','قهوه‌ای':'#6b4429','سرمه‌ای':'#26344f','زرشکی':'#70283a','سبز':'#4d5d46','طلایی':'#A68A64'};
+// name,cats,price(هزار تومان),old,stock,color,color2,shape
+const raw=`آریا کلاسیک|men formal|4200|0|8|قهوه‌ای|مشکی|1
+رویال آکسفورد|men formal|5100|5900|3|مشکی|قهوه‌ای|1
+نوا اسنیکر|men sneaker casual|3200|0|15|سفید|سرمه‌ای|0
+اربن مشکی|men sneaker casual|3600|4100|11|مشکی|طلایی|0
+ایرو ران|men run sport|3900|0|20|سرمه‌ای|سفید|3
+پالس ران|women run sport|3700|4400|4|زرشکی|کرم|3
+فلکس ترینر|women sport sneaker|3300|0|13|سبز|سفید|3
+کورت پرو|men sport|4500|0|7|سفید|سبز|0
+لونا لوفر|women casual|2800|0|12|کرم|قهوه‌ای|1
+سِلین پاشنه|women formal|4600|5300|6|زرشکی|مشکی|2
+ویدا مجلسی|women formal|4900|0|2|طلایی|کرم|2
+مینا روزمره|women casual sneaker|2600|3000|18|کرم|سفید|0
+دشت نیم‌بوت|men casual|4800|0|9|سبز|قهوه‌ای|4
+رُز بوت|women casual|5200|6100|5|قهوه‌ای|طلایی|4
+اسپرینت X|men run sport|5600|0|10|مشکی|زرشکی|3
+ابر سبک|women run sport|3100|0|16|سفید|طلایی|3`;
+const seed=()=>raw.split('\n').map((l,i)=>{const[n,c,p,o,s,c1,c2,t]=l.split('|');return{id:i+1,n,c:c.split(' '),p:p*1000,o:o*1000,s:+s,cl:[c1,c2],t:+t,sz:c.startsWith('women')?[36,37,38,39,40]:[40,41,42,43,44],r:(4+(i*7%10)/10).toFixed(1),sold:30+i*37%90,f:i%4==0,img:''}});
+let D={P:seed(),cart:[],wish:[],orders:[],cust:[],codes:{VIKO10:10},auto:[1,1,1,1,1,1],notes:[]};
+try{Object.assign(D,JSON.parse(localStorage.viko||'{}'))}catch(e){}
+const save=()=>{try{localStorage.viko=JSON.stringify(D)}catch(e){}$('#cc').textContent=fa(D.cart.reduce((a,x)=>a+x.q,0));$('#wc').textContent=fa(D.wish.length)};
+const toast=t=>{const e=$('#toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2500)};
+const note=(i,t)=>{if(D.auto[i])D.notes.unshift(t)};
+const get=id=>D.P.find(p=>p.id==id);
+const SH=['M25 100Q20 60 55 55L90 70Q110 40 135 45L185 90Q230 95 232 118H25Z','M22 112Q25 65 60 65Q80 90 115 80L150 72Q180 100 228 105Q238 118 225 122H22Z','M30 45L55 50Q75 105 130 105Q170 80 225 112L222 122H125Q70 125 55 80L48 135H38Z','M20 105Q18 55 50 50Q70 75 95 62L125 50Q165 92 215 93Q240 98 235 115H20Z','M55 25H120L128 75Q150 90 215 98Q235 103 232 122H55Z'];
+const pic=p=>p.img?`<img src="${esc(p.img)}" alt="${esc(p.n)}">`:`<svg viewBox="0 0 250 160" role="img" aria-label="${esc(p.n)}"><ellipse cx="128" cy="142" rx="105" ry="6" opacity=".12"/><path d="${SH[p.t]}" fill="${COL[p.cl[0]]||'#222'}"/><path d="${p.t==2?'M125 118H222':'M24 126H230'}" stroke="${COL[p.cl[1]]||'#999'}" stroke-width="9" stroke-linecap="round"/><path d="M95 78l12 18m5-24l12 18" stroke="${COL[p.cl[1]]||'#999'}" stroke-width="4"/></svg>`;
+const price=p=>`${tm(p.p)} ${p.o>p.p?`<del>${fa(p.o)}</del>`:''}`;
+const card=p=>`<div><a class="pic" href="#/p/${p.id}">${pic(p)}</a><b>${esc(p.n)}</b><div>${price(p)}</div><button class="alt" data-a="quick" data-id="${p.id}">نگاه سریع</button> <button class="alt" data-a="wish" data-id="${p.id}" aria-label="علاقه‌مندی">${D.wish.includes(p.id)?'♥':'♡'}</button></div>`;
+const grid=a=>a.length?`<div class="grid">${a.map(card).join('')}</div>`:'<p>محصولی پیدا نشد. <a href="#/shop"><u>دیدن همه</u></a></p>';
+const inp=(n,l,extra='')=>`<input name="${n}" placeholder="${l}" aria-label="${l}" ${extra} required>`;
+let F={q:'',max:6000000,size:'',color:'',sort:'pop'},disc=0;
+function list(cat){let a=D.P.filter(p=>(!cat||p.c.includes(cat))&&(p.n.includes(F.q)||p.c.some(c=>CATS[c].includes(F.q)))&&p.p<=F.max&&(!F.size||p.sz.includes(+F.size))&&(!F.color||p.cl.includes(F.color)));return a.sort((x,y)=>F.sort=='low'?x.p-y.p:F.sort=='high'?y.p-x.p:F.sort=='new'?y.id-x.id:y.sold-x.sold)}
+const opts=(a,v,l)=>`<option value="">${l}</option>`+a.map(x=>`<option ${x==v?'selected':''}>${x}</option>`).join('');
+const totals=()=>{const s=D.cart.reduce((a,x)=>a+(get(x.id)?.p||0)*x.q,0),d=Math.round(s*disc/100);return{s,d,t:s-d}};
+const table=(h,r)=>`<div class="scroll"><table><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${r.map(x=>`<tr>${x.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+const ST=['ثبت شد','در حال آماده‌سازی','ارسال شد','تحویل شد'];
+const V={
+'':()=>`<section class="hero"><div><h1>FIND YOUR PERFECT STEP.</h1><p>کفشی برای سبک زندگی، راحتی و شخصیت شما.</p><a class="btn" href="#/shop">دیدن کالکشن</a></div><div>${pic({n:'ویکو',cl:['کرم','طلایی'],t:3})}</div></section>
+<h2>پرفروش‌ترین‌ها</h2>${grid([...D.P].sort((a,b)=>b.sold-a.sold).slice(0,4))}<h2>تازه رسیده‌ها</h2>${grid(D.P.slice(-4))}<h2>پیشنهاد ویژه و منتخب</h2>${grid(D.P.filter(p=>p.o>p.p||p.f).slice(0,4))}
+<div class="two"><div class="box"><h3>کالکشن زمستان</h3>بوت‌های گرم و خوش‌فرم. <a href="#/shop/casual"><u>مشاهده</u></a></div><div class="box"><h3>چرا ویکو؟</h3>۷ روز تعویض سایز، ارسال به سراسر کشور و کنترل کیفیت هر جفت.</div><div class="box"><h3>نظر مشتریان (نمونه)</h3>«سبک و راحت بود، سایز دقیق.» سارا<br>«بسته‌بندی شیک و ارسال سریع.» امیر</div></div>
+<h2>@viko.shoes</h2><div class="grid">${D.P.slice(4,8).map(p=>`<a class="pic" href="#/p/${p.id}">${pic(p)}</a>`).join('')}</div>
+<h2>خبرنامه</h2><form class="row" data-f="news">${inp('e','ایمیل','type="email"')}<button>عضویت</button></form>`,
+shop:c=>`<h2>${CATS[c]||'همه محصولات'}</h2><div class="row"><input id="q" list="sg" value="${esc(F.q)}" placeholder="جستجو"><datalist id="sg">${D.P.map(p=>`<option>${esc(p.n)}</option>`).join('')}</datalist>
+<select id="size">${opts([36,37,38,39,40,41,42,43,44],F.size,'سایز')}</select><select id="color">${opts(Object.keys(COL),F.color,'رنگ')}</select>
+<select id="sort">${[['pop','محبوب‌ترین'],['new','جدیدترین'],['low','ارزان‌ترین'],['high','گران‌ترین']].map(([v,l])=>`<option value="${v}" ${F.sort==v?'selected':''}>${l}</option>`).join('')}</select>
+<label>تا <span id="mx">${tm(F.max)}</span> <input type="range" id="max" min="2000000" max="6000000" step="200000" value="${F.max}"></label></div>
+<div class="row">${Object.entries(CATS).map(([k,v])=>`<a class="btn ${k==c?'on':'alt'}" href="#/shop/${k}">${v}</a>`).join('')}</div><div id="res">${grid(list(c))}</div>`,
+p:id=>{const p=get(id);if(!p)return grid([]);return`<div class="two"><div class="pic">${pic(p)}</div><div><h1>${esc(p.n)}</h1><p>★ ${fa(p.r)}</p><h3>${price(p)}</h3><p>کفش ${p.c.map(c=>CATS[c]).join('، ')} با رویهٔ خوش‌دوخت و کفی نرم برای استفادهٔ طولانی.</p><p>موجودی: ${fa(p.s)}</p><form data-f="add" data-id="${p.id}" class="row"><select name="sz" required aria-label="سایز">${opts(p.sz,'','سایز')}</select><select name="cl" aria-label="رنگ">${p.cl.map(c=>`<option>${c}</option>`).join('')}</select><button ${p.s?'':'disabled'}>${p.s?'افزودن به سبد':'ناموجود'}</button></form></div></div><h2>شاید بپسندید</h2>${grid(D.P.filter(x=>x.id!=p.id&&x.c[0]==p.c[0]).slice(0,4))}`},
+cart:()=>{const t=totals();return`<h2>سبد خرید</h2>${D.cart.length?D.cart.map((x,i)=>`<div class="box row">${esc(get(x.id)?.n)}، سایز ${fa(x.sz)}، ${x.cl}<button class="alt" data-a="dec" data-id="${i}">−</button>${fa(x.q)}<button class="alt" data-a="inc" data-id="${i}">+</button><button class="alt" data-a="rm" data-id="${i}">حذف</button></div>`).join('')+`<form class="row" data-f="code">${inp('c','کد تخفیف (VIKO10)')}<button class="alt">اعمال</button></form><p>جمع: ${tm(t.s)}<br>تخفیف: ${tm(t.d)}<br><b>قابل پرداخت: ${tm(t.t)}</b></p><a class="btn" href="#/checkout">ادامهٔ خرید</a>`:'<p>سبد خالی است. <a href="#/shop"><u>انتخاب کفش</u></a></p>'}`},
+checkout:()=>D.cart.length?`<h2>تسویه‌حساب</h2><p>قابل پرداخت: ${tm(totals().t)} (پرداخت آزمایشی)</p><form data-f="order" class="box row">${inp('name','نام و نام خانوادگی')}${inp('phone','موبایل ۰۹...','pattern="[0۰][9۹][0-9۰-۹]{9}" inputmode="tel"')}${inp('addr','نشانی کامل')}${inp('zip','کد پستی ۱۰ رقمی','pattern="[0-9۰-۹]{10}"')}<button>ثبت سفارش</button></form>`:V.cart(),
+done:id=>`<h2>سفارش ثبت شد</h2><p>کد پیگیری: <b dir="ltr">${esc(id)}</b></p><a class="btn" href="#/track">پیگیری</a>`,
+wish:()=>`<h2>علاقه‌مندی‌ها</h2>${grid(D.P.filter(p=>D.wish.includes(p.id)))}`,
+track:()=>`<h2>پیگیری سفارش</h2><form data-f="track" class="row">${inp('id','کد، مثل VK-1001')}<button>پیگیری</button></form><p id="tr"></p>`,
+account:()=>`<h2>حساب من (نمایشی، همین دستگاه)</h2>${D.orders.length?table(['کد','مبلغ','وضعیت'],D.orders.map(o=>[o.id,tm(o.t),ST[o.st]])):'<p>هنوز سفارشی ندارید.</p>'}`,
+about:()=>'<h2>دربارهٔ ویکو</h2><p>ویکو کفش‌های مدرن و باکیفیت را با قیمت منصفانه عرضه می‌کند؛ STEP INTO YOUR STYLE.</p>',
+contact:()=>`<h2>تماس با ما</h2><form data-f="msg" class="box row">${inp('n','نام')}${inp('m','پیام')}<button>ارسال (آزمایشی)</button></form>`,
+faq:()=>'<h2>سؤالات متداول</h2>'+[['چطور سایزم را انتخاب کنم؟','طول پا را اندازه بگیرید؛ سایز ۴۰ حدود ۲۵٫۵ سانتی‌متر است.'],['تعویض دارید؟','تا ۷ روز، استفاده‌نشده.'],['ارسال چقدر طول می‌کشد؟','۲ تا ۵ روز کاری.']].map(([q,a])=>`<details class="box"><summary>${q}</summary>${a}</details>`).join(''),
+admin:()=>{const O=D.orders,rev=O.reduce((a,o)=>a+o.t,0),top=[...D.P].sort((a,b)=>b.sold-a.sold).slice(0,6);return`<h2>داشبورد مدیریت (دمو، بدون رمز)</h2><div class="grid">${[['درآمد',tm(rev)],['سفارش',fa(O.length)],['مشتری',fa(D.cust.length)],['محصول',fa(D.P.length)],['میانگین سفارش',tm(O.length?Math.round(rev/O.length):0)]].map(([a,b])=>`<div class="box">${a}<h3>${b}</h3></div>`).join('')}</div>
+<h2>پرفروش‌ها (دادهٔ نمونه)</h2>${top.map(p=>`<div>${esc(p.n)} (${fa(p.sold)})<div style="height:8px;background:var(--g);width:${Math.min(100,p.sold/top[0].sold*100)}%"></div></div>`).join('')}
+<h2>هشدار موجودی کم</h2><p>${D.P.filter(p=>p.s<=5).map(p=>esc(p.n)+' ('+fa(p.s)+')').join('، ')||'ندارد'}</p>
+<h2>سفارش‌ها و مشتریان</h2><input id="os" placeholder="جستجوی سفارش">${table(['کد','مشتری','موبایل / نشانی','مبلغ','وضعیت'],O.map(o=>[o.id,esc(o.name),esc(o.phone+' / '+o.addr),tm(o.t),`<select data-st="${o.id}">${ST.map((s,i)=>`<option value="${i}" ${i==o.st?'selected':''}>${s}</option>`).join('')}</select>`]))}
+${table(['مشتری','موبایل','تعداد سفارش'],D.cust.map(c=>[esc(c.name),esc(c.phone),fa(O.filter(o=>o.phone==c.phone).length)]))}
+<h2>محصولات</h2><form data-f="prod" class="row">${inp('n','نام محصول')}${inp('p','قیمت (تومان)','type="number" min="1"')}${inp('s','موجودی','type="number" min="0"')}<select name="c">${Object.entries(CATS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><input name="img" placeholder="آدرس عکس (اختیاری)"><button>افزودن</button></form>
+${table(['نام','قیمت','موجودی','منتخب',''],D.P.map(p=>[esc(p.n),`<input type="number" style="width:110px" data-ed="p" data-id="${p.id}" value="${p.p}">`,`<input type="number" style="width:65px" data-ed="s" data-id="${p.id}" value="${p.s}">`,`<input type="checkbox" data-ed="f" data-id="${p.id}" ${p.f?'checked':''}>`,`<button class="alt" data-a="del" data-id="${p.id}">حذف</button>`]))}
+<h2>کدهای تخفیف</h2><p>${Object.entries(D.codes).map(([c,v])=>esc(c)+': '+fa(v)+'٪').join('، ')}</p><form data-f="newcode" class="row">${inp('c','کد')}${inp('v','درصد','type="number" min="1" max="90"')}<button>ساخت</button></form>
+<h2>مرکز اتوماسیون (شبیه‌سازی)</h2>${['تأیید سفارش','هشدار موجودی','ثبت مشتری','یادآوری سبد رهاشده','پیشنهاد محصول منتخب','پیشنهاد مکمل پس از خرید'].map((n,i)=>`<label class="row"><input type="checkbox" data-au="${i}" ${D.auto[i]?'checked':''}>${n}</label>`).join('')}<button class="alt" data-a="remind">اجرای یادآوری و پیشنهاد</button><div class="box">${D.notes.slice(0,10).map(esc).join('<br>')||'رویدادی نیست.'}</div>`}
+};
+function route(){const[,r='',a]=location.hash.split('/');$('#app').innerHTML=(V[r]||V[''])(a);save()}
+const redraw=()=>{const y=scrollY;route();scrollTo(0,y)};
+onhashchange=()=>{route();scrollTo(0,0)};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const{a,id}=b.dataset;
+if(a=='quick'){const p=get(id);const d=document.createElement('dialog');d.style.cssText='margin:auto;padding:20px;width:min(400px,92vw)';d.innerHTML=`<div class="pic">${pic(p)}</div><h3>${esc(p.n)}</h3><p>${price(p)}</p><a class="btn" href="#/p/${p.id}">انتخاب سایز</a> <button class="alt">بستن</button>`;d.onclick=ev=>{if(ev.target.closest('a,button'))d.remove()};document.body.append(d);d.showModal();return}
+if(a=='wish'){const i=D.wish.indexOf(+id);i<0?D.wish.push(+id):D.wish.splice(i,1)}
+if(a=='inc'){const x=D.cart[id];if(D.cart.filter(y=>y.id==x.id).reduce((s,y)=>s+y.q,0)<get(x.id).s)x.q++;else toast('موجودی کافی نیست')}
+if(a=='dec'&&D.cart[id].q>1)D.cart[id].q--;
+if(a=='rm')D.cart.splice(id,1);
+if(a=='del'){D.P=D.P.filter(p=>p.id!=id);D.cart=D.cart.filter(x=>x.id!=id)}
+if(a=='remind'){if(D.cart.length)note(3,'یادآوری سبد رهاشده (شبیه‌سازی)');note(4,'پیشنهاد منتخب: '+[...D.P].sort((x,y)=>y.sold-x.sold)[0]?.n)}
+redraw()});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,v=Object.fromEntries(new FormData(f));
+if(f.id=='chat'){const m=$('#msg').value.trim();if(!m)return;$('#log').insertAdjacentHTML('beforeend',`<p class="me">${esc(m)}</p><p>${bot(m)}</p>`);$('#log').scrollTop=1e6;f.reset();return}
+const k=f.dataset.f;
+if(k=='add'){const p=get(f.dataset.id),have=D.cart.filter(x=>x.id==p.id).reduce((s,x)=>s+x.q,0);if(have>=p.s)return toast('موجودی کافی نیست');const x=D.cart.find(x=>x.id==p.id&&x.sz==v.sz&&x.cl==v.cl);x?x.q++:D.cart.push({id:p.id,sz:v.sz,cl:v.cl,q:1});save();return toast('به سبد اضافه شد')}
+if(k=='code'){const c=v.c.trim().toUpperCase();disc=D.codes[c]||0;toast(disc?'تخفیف اعمال شد':'کد معتبر نیست')}
+if(k=='order'){const bad=D.P.find(p=>D.cart.filter(x=>x.id==p.id).reduce((s,x)=>s+x.q,0)>p.s);if(bad)return toast('موجودی کافی نیست: '+bad.n);
+const phone=en(v.phone),id='VK-'+(1001+D.orders.length);D.orders.unshift({id,name:v.name,phone,addr:v.addr+' '+v.zip,t:totals().t,st:0});
+if(!D.cust.some(c=>c.phone==phone)){D.cust.push({name:v.name,phone});note(2,'مشتری جدید: '+v.name)}
+note(0,'تأیید سفارش '+id);D.cart.forEach(x=>{const p=get(x.id);p.s-=x.q;p.sold+=x.q;if(p.s<=5)note(1,'موجودی کم: '+p.n);const r=D.P.find(y=>y.id!=p.id&&y.c[0]==p.c[0]);if(r)note(5,'پیشنهاد به '+v.name+': '+r.n)});
+D.cart=[];disc=0;save();location.hash='#/done/'+id;return}
+if(k=='track'){const o=D.orders.find(o=>o.id==en(v.id).trim().toUpperCase());$('#tr').textContent=o?'وضعیت: '+ST[o.st]:'سفارشی با این کد در این دستگاه نیست.';return}
+if(k=='news'||k=='msg'){f.reset();return toast('ثبت شد (آزمایشی)')}
+if(k=='prod')D.P.push({id:Date.now(),n:v.n,c:[v.c],p:+v.p,o:0,s:+v.s,cl:['مشکی','سفید'],t:0,sz:v.c=='women'?[36,37,38,39,40]:[40,41,42,43,44],r:'5',sold:0,f:false,img:v.img});
+if(k=='newcode')D.codes[v.c.trim().toUpperCase()]=+v.v;
+redraw()});
+document.addEventListener('input',e=>{const t=e.target;if(['q','size','color','sort','max'].includes(t.id)){F[t.id]=t.id=='max'?+t.value:t.value;$('#mx').textContent=tm(F.max);$('#res').innerHTML=grid(list(location.hash.split('/')[2]))}
+if(t.id=='os')t.nextElementSibling.querySelectorAll('tr').forEach((r,i)=>r.hidden=i&&!r.textContent.includes(t.value))});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
+if(d.st)D.orders.find(o=>o.id==d.st).st=+t.value;else if(d.au)D.auto[d.au]=+t.checked;else if(d.ed)get(d.id)[d.ed]=d.ed=='f'?t.checked:Math.max(0,+t.value);else return;redraw()});
+function bot(m){const s=en(m);
+if(/سایز/.test(s))return'زنانه ۳۶ تا ۴۰ و مردانه ۴۰ تا ۴۴. طول پا را اندازه بگیرید؛ ۴۰ حدود ۲۵٫۵ سانتی‌متر است.';
+if(/مکمل|جوراب|ست/.test(s))return'برای کفش رسمی جوراب ساده و کمربند هم‌رنگ، و برای دویدن جوراب ورزشی تنفس‌پذیر خوب است (در این فروشگاه موجود نیست).';
+let a=D.P.filter(p=>p.s>0);
+const c=Object.entries(CATS).find(([k,v])=>s.includes(v));if(c)a=a.filter(p=>p.c.includes(c[0]));
+if(/زنانه|مردانه/.test(s))a=a.filter(p=>p.c.includes(s.includes('زنانه')?'women':'men'));
+const col=Object.keys(COL).find(k=>s.includes(k));if(col)a=a.filter(p=>p.cl.includes(col));
+const b=s.match(/(\d+(?:[.٫]\d+)?)\s*(میلیون|هزار)?/);if(b){let n=parseFloat(b[1].replace('٫','.'));n*=b[2]=='هزار'?1e3:n<100?1e6:1;a=a.filter(p=>p.p<=n)}
+a.sort((x,y)=>y.r-x.r);if(!a.length)return'با این شرایط چیزی موجود نیست؛ بودجه یا رنگ را تغییر دهید.';
+return(/مقایسه/.test(s)?'مقایسه:':'پیشنهاد من:')+a.slice(0,3).map(p=>`<br><a href="#/p/${p.id}"><u>${esc(p.n)}</u></a>: ${tm(p.p)}، امتیاز ${fa(p.r)}، رنگ ${p.cl.join(' و ')}`).join('')}
+$('#aiBtn').onclick=()=>{const a=$('#ai');a.style.display=a.style.display=='block'?'none':'block'};
+route();
+</script>
+</body>
+</html>
